@@ -60,26 +60,49 @@ def print_tree(node, depth=0):
 # ============================================================================
 
 def find_dfs(root, name):
-    """All full paths of files called `name`, found by DFS; sorted."""
-    # TODO: DFS over the whole tree (recursive or with a stack)
-    # TODO: collect full_path(x) for every file x with x.name == name
-    # TODO: return the sorted list
-    raise NotImplementedError()
+    """Find all full paths using DFS."""
+    results = []
+    stack = [root]
 
+    # traverse tree w/ DFS
+    while stack:
+        node = stack.pop()
+        # check if the file name matches
+        if node.is_file:
+            if node.name == name:
+                results.append(full_path(node))
+        else:
+            # add folder's children to stack
+            for child in node.children.values():
+                stack.append(child)
+    return sorted(results)
 
 def build_index(root):
-    """Hash table: file name -> set of full paths. Built with one DFS."""
+    """Hash table mapping file names to full paths."""
     index = {}
-    # TODO: DFS over the tree; for every file x add full_path(x) to the set index[x.name] (create the set the first time)
-    raise NotImplementedError()
+    stack = [root]
+
+    # traverse tree w/ DFS
+    while stack:
+        node = stack.pop()
+        if node.is_file:
+            # create set if file name isn't in index
+            if node.name not in index:
+                index[node.name] = set()
+            # store the full path of file
+            index[node.name].add(full_path(node))
+        else:
+            # add folder's children to stack
+            for child in node.children.values():
+                stack.append(child)
     return index
 
-
 def find_indexed(index, name):
-    """All full paths of files called `name`, from the index; sorted."""
-    # TODO: look up the name in the index (an unknown name gives []) and return the sorted list of paths
-    raise NotImplementedError()
-
+    """Find all full paths using the hash index."""
+    # look up file name or return empty list
+    paths = index.get(name, [])
+    # return matching paths in sorted order
+    return sorted(paths)
 
 # ============================================================================
 # Task 3 — Folder sizes as a subtree property, and updates
