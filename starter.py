@@ -111,24 +111,67 @@ def find_indexed(index, name):
 def compute_sizes(node):
     """Set every folder's size to the total size inside it; return node's size. O(n)."""
     # TODO: a file just returns its size
+    if node.is_file:
+        return node.size
+
     # TODO: a folder: size = sum of compute_sizes(child) over its children; store it in node.size and return it
-    raise NotImplementedError()
+    total = 0
+    for child in node.children.values():
+        total += compute_sizes(child)
+    node.size = total
+    return total
 
 
 def add_file(root, index, path, size):
     """Add a new file; update only its ancestors and the index."""
     # TODO: walk down the path from the root, creating missing folders (size 0)
+    parts = path.split("/")
+    folder = root
+    for name in parts[1:-1]:
+        if name not in folder.children:
+            folder.children[name] = Node(name, parent=folder)
+        folder = folder.children[name]
+
     # TODO: create the file node and add path to the set index[name]
+    file_name = parts[-1]
+    file_node = Node(file_name, parent=folder, is_file=True, size=size)
+    folder.children[file_name] = file_node
+
+    if file_name not in index:
+        index[file_name] = set()
+    index[file_name].add(full_path(file_node))
+
     # TODO: walk up the parent pointers from the file's folder to the root, adding size to every folder
-    raise NotImplementedError()
+    node = folder
+    while node is not None:
+        node.size += size
+        node = node.parent
 
 
 def delete_file(root, index, path):
     """Delete a file; update only its ancestors and the index."""
     # TODO: find the file with get_node
+    node = get_node(root, path)
+    if node is None or not node.is_file:
+        return
+
     # TODO: remove it from its folder's children and its path from the index (delete the entry when the set becomes empty)
+    folder = node.parent
+    file_name = node.name
+    file_size = node.size
+
+    folder.children.pop(file_name)
+
+    if file_name in index:
+        index[file_name].discard(path)
+        if not index[file_name]:
+            del index[file_name]
+
     # TODO: walk up from its folder to the root, subtracting its size
-    raise NotImplementedError()
+    node = folder
+    while node is not None:
+        node.size -= file_size
+        node = node.parent
 
 
 # ============================================================================
